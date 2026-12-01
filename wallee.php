@@ -32,7 +32,7 @@ class Wallee extends PaymentModule
         $this->author = 'wallee AG';
         $this->bootstrap = true;
         $this->need_instance = 0;
-        $this->version = '2.0.8';
+        $this->version = '2.0.9';
         $this->displayName = 'wallee';
         $this->description = $this->l('This PrestaShop module enables to process payments with %s.');
         $this->description = sprintf($this->description, 'wallee');
@@ -150,6 +150,7 @@ class Wallee extends PaymentModule
         $output .= WalleeBasemodule::handleSaveEmail($this);
         $output .= WalleeBasemodule::handleSaveIntegration($this);
         $output .= WalleeBasemodule::handleSaveCartRecreation($this);
+        $output .= WalleeBasemodule::handleSaveGdprMode($this);
         $output .= WalleeBasemodule::handleSaveFeeItem($this);
         $output .= WalleeBasemodule::handleSaveDownload($this);
         $output .= WalleeBasemodule::handleSaveSpaceViewId($this);
@@ -164,6 +165,7 @@ class Wallee extends PaymentModule
             WalleeBasemodule::getEmailForm($this),
             WalleeBasemodule::getIntegrationForm($this),
             WalleeBasemodule::getCartRecreationForm($this),
+            WalleeBasemodule::getGdprModeForm($this),
             WalleeBasemodule::getFeeForm($this),
             WalleeBasemodule::getDocumentForm($this),
             WalleeBasemodule::getSpaceViewIdForm($this),
@@ -178,6 +180,7 @@ class Wallee extends PaymentModule
             WalleeBasemodule::getEmailConfigValues($this),
             WalleeBasemodule::getIntegrationConfigValues($this),
             WalleeBasemodule::getCartRecreationConfigValues($this),
+            WalleeBasemodule::getGdprModeConfigValues($this),
             WalleeBasemodule::getFeeItemConfigValues($this),
             WalleeBasemodule::getDownloadConfigValues($this),
             WalleeBasemodule::getSpaceViewIdConfigValues($this),

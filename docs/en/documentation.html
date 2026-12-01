@@ -5,7 +5,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 		<meta name="keywords" value="wallee, PrestaShop 1.8, PrestaShop Module, Payment, Payment Integration, Documentation"><meta name="description" value="The documentation for the PrestaShop 1.8 module that enables processing payments with wallee.">		
-		<link rel="canonical" href="@WalleeCanonicalPath(https://plugin-documentation.wallee.com/wallee-payment, docs/en/documentation.html)" />
+		<link rel="canonical" href="https://plugin-documentation.wallee.com/wallee-payment/prestashop/master/docs/en/documentation.html" />
 		<title>wallee PrestaShop</title>
 		<link href="assets/monokai-sublime.css" rel="stylesheet" />
 		<link href="assets/base.css" rel="stylesheet" />
@@ -23,7 +23,7 @@
 		</a>
 	</li>
 	<li>
-		<a href="@WalleeReleasePath()">
+		<a href="https://github.com/wallee-payment/prestashop/releases/tag/1.0.19/">
 			Source
 		</a>
 	</li>
@@ -50,7 +50,7 @@
 					<div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><a href="@WalleeReleasePath()">Download</a> the module.</p>
+<p><a href="https://github.com/wallee-payment/prestashop/releases/tag/1.0.19/">Download</a> the module.</p>
 </li>
 <li>
 <p>Login to the backend of your PrestsShop store.</p>
@@ -94,6 +94,9 @@
 </li>
 <li>
 <p>Optionally disable downloading invoice and packing slip. These settings allow customers to download the documents from their order overview in the PrestaShop frontend.</p>
+</li>
+<li>
+<p>Optionally enable <strong>GDPR Mode</strong> to defer sending the customer&#8217;s personal data to wallee until the order is actually placed. See <a href="#_gdpr_mode">GDPR Mode</a> for details.</p>
 </li>
 <li>
 <p>After saving the configuration, the payment methods are created in the PrestaShop store and the necessary webhooks are set up.</p>
@@ -373,16 +376,62 @@ Tokenization is not available for guest checkouts.
 <p>The module uses the default PrestaShop logging functions which are automatically active in your PrestaShop store.
 The module will log various unexpected errors or information which can help identify the cause of the error. You can find the logs in your PrestaShop backend in Advanced Paratmeters &gt; Logs.</p>
 </div>					</div>
+</div>	<div class="chapter" id="_gdpr_mode">
+	<div class="chapter-title">
+		<h1>
+			<span class="title-number">9</span>GDPR Mode					</h1>
+	</div>
+	<div class="chapter-body">
+					<div class="paragraph">
+<p>By default, as soon as a customer reaches checkout, the plugin starts sending the customer&#8217;s
+personal data to wallee (name, email address, phone number, date of birth, gender and
+billing/shipping address) as it becomes available, so that the available payment methods stay
+in sync while the customer is still shopping.</p>
+</div><div class="paragraph">
+<p>If you enable <strong>GDPR Mode</strong> in the module configuration, this personal data is withheld until the
+customer actually places the order. Before that point, wallee only receives the cart
+contents, currency, shipping method, and the billing/shipping country (needed to determine
+which payment methods are available for that country). The customer&#8217;s full name, email address,
+phone number, date of birth, gender and street address/postal code/city are sent only once, at
+the moment the order is placed.</p>
+</div><div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+GDPR Mode is disabled by default. In a multistore installation it can be enabled
+independently for each store.
+</td>
+</tr>
+</table>
+</div><div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+Some payment methods (for example invoice-based or risk-scored methods) may require
+customer data earlier to accept a transaction. With GDPR Mode enabled, such a method may still
+be offered in the checkout but could be rejected only at the final step, once wallee
+actually receives the required data. In that case the customer sees a regular payment error and
+can retry or choose a different payment method.
+</td>
+</tr>
+</table>
+</div>					</div>
 </div>	<div class="chapter" id="_faq">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">9</span>FAQ					</h1>
+			<span class="title-number">10</span>FAQ					</h1>
 	</div>
 	<div class="chapter-body">
 							<div class="section" id="_how_can_i_make_the_payment_methods_appear_in_the_checkout">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.1</span>How can I make the payment methods appear in the checkout?					</h2>
+			<span class="title-number">10.1</span>How can I make the payment methods appear in the checkout?					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -394,7 +443,7 @@ The payment methods are only displayed if the plugin&#8217;s total calculation m
 </div>					<div class="section" id="_what_happens_in_a_prestashop_transaction">
 	<div class="section-title">
 		<h2>
-			<span class="title-number">9.2</span>What happens in a PrestaShop transaction.					</h2>
+			<span class="title-number">10.2</span>What happens in a PrestaShop transaction.					</h2>
 	</div>
 	<div class="section-body">
 					<div class="paragraph">
@@ -409,7 +458,7 @@ The payment methods are only displayed if the plugin&#8217;s total calculation m
 </div>	<div class="chapter" id="_support">
 	<div class="chapter-title">
 		<h1>
-			<span class="title-number">10</span>Support					</h1>
+			<span class="title-number">11</span>Support					</h1>
 	</div>
 	<div class="chapter-body">
 					<div class="paragraph">
@@ -514,25 +563,30 @@ The payment methods are only displayed if the plugin&#8217;s total calculation m
 		<span class="item-title">Error logging</span>
 			</a>
     </li>					<li class="nav-level-1">
-	<a href="#_faq">
+	<a href="#_gdpr_mode">
 		<span class="item-number">9</span>
+		<span class="item-title">GDPR Mode</span>
+			</a>
+    </li>					<li class="nav-level-1">
+	<a href="#_faq">
+		<span class="item-number">10</span>
 		<span class="item-title">FAQ</span>
 			</a>
         	<ul  class="nav">
     		    			<li class="nav-level-2">
 	<a href="#_how_can_i_make_the_payment_methods_appear_in_the_checkout">
-		<span class="item-number">9.1</span>
+		<span class="item-number">10.1</span>
 		<span class="item-title">How can I make the payment methods appear in the checkout?</span>
 			</a>
     </li>    		    			<li class="nav-level-2">
 	<a href="#_what_happens_in_a_prestashop_transaction">
-		<span class="item-number">9.2</span>
+		<span class="item-number">10.2</span>
 		<span class="item-title">What happens in a PrestaShop transaction.</span>
 			</a>
     </li>    		    	</ul>
     </li>					<li class="nav-level-1">
 	<a href="#_support">
-		<span class="item-number">10</span>
+		<span class="item-number">11</span>
 		<span class="item-title">Support</span>
 			</a>
     </li>			</ul>

@@ -43,6 +43,8 @@ class WalleeBasemodule
 
     const CK_CART_RECREATION = 'WLE_CART_RECREATION';
 
+    const CK_GDPR_MODE = 'WLE_GDPR_MODE';
+
     const CK_INVOICE = 'WLE_INVOICE_DOWNLOAD';
 
     const CK_PACKING_SLIP = 'WLE_PACKING_SLIP_DOWNLOAD';
@@ -172,6 +174,7 @@ class WalleeBasemodule
         return Configuration::updateGlobalValue(self::CK_MAIL, true) &&
             Configuration::updateGlobalValue(self::CK_INTEGRATION, 0) &&
             Configuration::updateGlobalValue(self::CK_CART_RECREATION, true) &&
+            Configuration::updateGlobalValue(self::CK_GDPR_MODE, false) &&
             Configuration::updateGlobalValue(self::CK_INVOICE, true) &&
             Configuration::updateGlobalValue(self::CK_PACKING_SLIP, true) &&
             Configuration::updateGlobalValue(self::CK_LINE_ITEM_CONSISTENCY, true);
@@ -187,6 +190,7 @@ class WalleeBasemodule
             Configuration::deleteByName(self::CK_MAIL) &&
             Configuration::deleteByName(self::CK_INTEGRATION) &&
             Configuration::deleteByName(self::CK_CART_RECREATION) &&
+            Configuration::deleteByName(self::CK_GDPR_MODE) &&
             Configuration::deleteByName(self::CK_INVOICE) &&
             Configuration::deleteByName(self::CK_PACKING_SLIP) &&
             Configuration::deleteByName(self::CK_LINE_ITEM_CONSISTENCY) &&
@@ -298,6 +302,7 @@ class WalleeBasemodule
             self::CK_MAIL,
             self::CK_INTEGRATION,
             self::CK_CART_RECREATION,
+            self::CK_GDPR_MODE,
             self::CK_INVOICE,
             self::CK_PACKING_SLIP,
             self::CK_LINE_ITEM_CONSISTENCY,
@@ -357,6 +362,23 @@ class WalleeBasemodule
         if (Tools::isSubmit('submit' . $module->name . '_cart_recreation')) {
             if (! $module->getContext()->shop->isFeatureActive() || $module->getContext()->shop->getContext() == Shop::CONTEXT_SHOP) {
                 Configuration::updateValue(self::CK_CART_RECREATION, Tools::getValue(self::CK_CART_RECREATION));
+                $output .= $module->displayConfirmation($module->l('Settings updated', 'basemodule'));
+                $output .= self::executeSettingsChangedHook($module);
+            } else {
+                $output .= $module->displayError(
+                    $module->l('You can not store the configuration for all Shops or a Shop Group.', 'basemodule')
+                );
+            }
+        }
+        return $output;
+    }
+
+    public static function handleSaveGdprMode(Wallee $module)
+    {
+        $output = "";
+        if (Tools::isSubmit('submit' . $module->name . '_gdpr_mode')) {
+            if (! $module->getContext()->shop->isFeatureActive() || $module->getContext()->shop->getContext() == Shop::CONTEXT_SHOP) {
+                Configuration::updateValue(self::CK_GDPR_MODE, Tools::getValue(self::CK_GDPR_MODE));
                 $output .= $module->displayConfirmation($module->l('Settings updated', 'basemodule'));
                 $output .= self::executeSettingsChangedHook($module);
             } else {
@@ -718,6 +740,61 @@ class WalleeBasemodule
     }
 
 
+    public static function getGdprModeForm(Wallee $module)
+    {
+        $gdprModeConfig = array(
+            array(
+                'type' => 'switch',
+                'label' => $module->l('Enable GDPR Mode?', 'basemodule'),
+                'name' => self::CK_GDPR_MODE,
+                'is_bool' => true,
+                'values' => array(
+                    array(
+                        'id' => 'active_on',
+                        'value' => 1,
+                        'label' => $module->l('Enabled', 'basemodule')
+                    ),
+                    array(
+                        'id' => 'active_off',
+                        'value' => 0,
+                        'label' => $module->l('Disabled', 'basemodule')
+                    )
+                ),
+                'desc' => sprintf(
+                    $module->l('By enabling GDPR mode, no personal customer data (name, email, phone,
+                    date of birth, gender, street, postal code, city or customer id) is sent to %s until
+                    the customer presses the final order submit button. The billing/shipping country is
+                    still sent earlier, so payment method availability keeps working correctly.', 'basemodule'),
+                    'wallee'
+                ),
+                'lang' => false
+            )
+        );
+
+        return array(
+            'legend' => array(
+                'title' => $module->l('GDPR Mode Settings', 'basemodule')
+            ),
+            'input' => $gdprModeConfig,
+            'buttons' => array(
+                array(
+                    'title' => $module->l('Save All', 'basemodule'),
+                    'class' => 'pull-right',
+                    'type' => 'input',
+                    'icon' => 'process-icon-save',
+                    'name' => 'submit' . $module->name . '_all'
+                ),
+                array(
+                    'title' => $module->l('Save', 'basemodule'),
+                    'class' => 'pull-right',
+                    'type' => 'input',
+                    'icon' => 'process-icon-save',
+                    'name' => 'submit' . $module->name . '_gdpr_mode'
+                )
+            )
+        );
+    }
+
     public static function getIntegrationForm(Wallee $module)
     {
         $iframeConfig = array(
@@ -822,6 +899,15 @@ class WalleeBasemodule
         $values = array();
         if (! $module->getContext()->shop->isFeatureActive() || $module->getContext()->shop->getContext() == Shop::CONTEXT_SHOP) {
             $values[self::CK_CART_RECREATION] = (bool) Configuration::get(self::CK_CART_RECREATION);
+        }
+        return $values;
+    }
+
+    public static function getGdprModeConfigValues(Wallee $module)
+    {
+        $values = array();
+        if (! $module->getContext()->shop->isFeatureActive() || $module->getContext()->shop->getContext() == Shop::CONTEXT_SHOP) {
+            $values[self::CK_GDPR_MODE] = (bool) Configuration::get(self::CK_GDPR_MODE);
         }
         return $values;
     }

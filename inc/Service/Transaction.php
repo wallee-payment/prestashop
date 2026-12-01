@@ -1354,10 +1354,17 @@ class WalleeServiceTransaction extends WalleeServiceAbstract
         Cart $cart,
         $transaction
     ) {
+        $gdprMode = (bool) Configuration::get(
+            WalleeBasemodule::CK_GDPR_MODE,
+            null,
+            null,
+            $cart->id_shop
+        );
+
         $transaction->setCurrency(WalleeHelper::convertCurrencyIdToCode($cart->id_currency));
-        $transaction->setBillingAddress($this->getAddress($cart->id_address_invoice));
-        $transaction->setShippingAddress($this->getAddress($cart->id_address_delivery));
-        if ($cart->id_customer != 0) {
+        $transaction->setBillingAddress($this->getAddress($cart->id_address_invoice, $gdprMode));
+        $transaction->setShippingAddress($this->getAddress($cart->id_address_delivery, $gdprMode));
+        if ($cart->id_customer != 0 && !$gdprMode) {
             $transaction->setCustomerEmailAddress($this->getEmailAddressForCustomerId($cart->id_customer));
             $transaction->setCustomerId($cart->id_customer);
         }
@@ -1378,16 +1385,11 @@ class WalleeServiceTransaction extends WalleeServiceAbstract
      * @param int $addressId
      * @return \Wallee\Sdk\Model\AddressCreate
      */
-    protected function getAddress($addressId)
+    protected function getAddress($addressId, $suppressPii = false)
     {
         $prestaAddress = new Address($addressId);
 
         $address = new \Wallee\Sdk\Model\AddressCreate();
-        $address->setCity($this->fixLength($prestaAddress->city, 100));
-        $address->setFamilyName($this->fixLength($prestaAddress->lastname, 100));
-        $address->setGivenName($this->fixLength($prestaAddress->firstname, 100));
-        $address->setOrganizationName($this->fixLength($prestaAddress->company, 100));
-        $address->setPhoneNumber($prestaAddress->phone);
 
         if ($prestaAddress->id_country != null) {
             $country = $this->getCountryFromCache((int)$prestaAddress->id_country);
@@ -1395,19 +1397,29 @@ class WalleeServiceTransaction extends WalleeServiceAbstract
                 $address->setCountry($country->iso_code);
             }
         }
-        if ($prestaAddress->id_state != null) {
-            $state = $this->getStateFromCache((int)$prestaAddress->id_state);
-            if ($state && !empty($state->iso_code)) {
-                $address->setPostalState($state->iso_code);
+
+        if (!$suppressPii) {
+            $address->setCity($this->fixLength($prestaAddress->city, 100));
+            $address->setFamilyName($this->fixLength($prestaAddress->lastname, 100));
+            $address->setGivenName($this->fixLength($prestaAddress->firstname, 100));
+            $address->setOrganizationName($this->fixLength($prestaAddress->company, 100));
+            $address->setPhoneNumber($prestaAddress->phone);
+
+            if ($prestaAddress->id_state != null) {
+                $state = $this->getStateFromCache((int)$prestaAddress->id_state);
+                if ($state && !empty($state->iso_code)) {
+                    $address->setPostalState($state->iso_code);
+                }
             }
+            $address->setPostCode($this->fixLength($prestaAddress->postcode, 40));
+            $address->setStreet(
+                $this->fixLength(trim($prestaAddress->address1 . "\n" . $prestaAddress->address2), 300)
+            );
+            $address->setEmailAddress($this->getEmailAddressForCustomerId($prestaAddress->id_customer));
+            $address->setDateOfBirth($this->getDateOfBirthForCustomerId($prestaAddress->id_customer));
+            $address->setGender($this->getGenderForCustomerId($prestaAddress->id_customer));
         }
-        $address->setPostCode($this->fixLength($prestaAddress->postcode, 40));
-        $address->setStreet(
-            $this->fixLength(trim($prestaAddress->address1 . "\n" . $prestaAddress->address2), 300)
-        );
-        $address->setEmailAddress($this->getEmailAddressForCustomerId($prestaAddress->id_customer));
-        $address->setDateOfBirth($this->getDateOfBirthForCustomerId($prestaAddress->id_customer));
-        $address->setGender($this->getGenderForCustomerId($prestaAddress->id_customer));
+
         return $address;
     }
 
